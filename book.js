@@ -40,7 +40,15 @@
         {transform:'translate(0,0) rotate(0deg)',clipPath:'inset(0 0% round 9px)'}
       ],{duration:2280,easing:'cubic-bezier(.4,0,.2,1)'});
     }
+    const leaf = new Image();
+    if (!reducedMotion.matches) {
+      leaf.className = 'cover-leaf';
+      leaf.src = pages[0].src + '?v=' + pages[0].sha256.slice(0,12);
+      leaf.alt = '';
+      stage.parentNode.append(leaf);
+    }
     window.CapyPlay.opening(stage,()=>{
+      leaf.remove();
       stage.parentNode.inert=false;
       document.body.classList.remove('opening');
       lock(false);
@@ -123,7 +131,7 @@
     });
     const button = document.createElement('button');
     button.className = 'open-book';
-    button.textContent = front ? 'Open your book' : 'Back to your book';
+    button.textContent = front ? 'Open my book' : 'Back to your book';
     button.setAttribute('aria-label', button.textContent);
     button.addEventListener('click', open);
     toolbar.append(button);
@@ -133,7 +141,6 @@
       button.textContent='Sipping boba…';
       button.setAttribute('aria-label',button.textContent);
       stage.setAttribute('aria-disabled','true');
-      cinema.replay();
       cinema.cover(stage,button,()=>lock(false));
     }
   }
@@ -181,7 +188,7 @@
     }
     frame.style.setProperty('--scenery', `url("${stage.querySelector('.scene-background').src}")`);
     if (starting) reveal(stage,originalRect);
-    else if (!cover && outgoing && !outgoing.classList.contains('sipping') && !reducedMotion.matches && stage.animate) {
+    else if (!cover && outgoing && outgoing.dataset.page!=='0' && !reducedMotion.matches && stage.animate) {
       turnPage(outgoing, stage, forward);
     }
   }

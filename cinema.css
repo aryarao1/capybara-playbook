@@ -5,18 +5,26 @@
 .play-piece .movie-actor { z-index:-1 }
 .actor-target:not(.held) { opacity:0 }
 .actor-target.held[data-piece=capy],.actor-target.held[data-piece=sleeping],.actor-target.held[data-piece=blanket] { opacity:0 }
-.scene.sipping {
-  background: radial-gradient(ellipse at 50% 92%,#ffdeb6,#ffac98 70%,#ff9c94);
+.portrait, .pink-set, .cup-interior, .walker, .step-shadow, .glance {
+  position:absolute; pointer-events:none;
 }
-.scene.sipping .movie-title {
-  clip-path:polygon(0 0,100% 0,100% 26%,82% 26%,81% 26%,65% 26%,63% 24.6%,54% 24.6%,50% 27%,0 27%);
+.portrait, .pink-set, .cup-interior {inset:0}
+.portrait {transform-origin:50% 96%; will-change:transform}
+.cup-interior {clip-path:inset(100% 0 0)}
+.glance {
+  top:39.9%;left:37.1%;width:3.5%;aspect-ratio:1;
+  border-radius:50%;background:radial-gradient(circle at 62% 23%,white 5%,#ffe4d2 9%,#341910 16%,#200e09 58%,#170907 80%);
 }
-.scene.sipping .bedtime-set {opacity:0}
-.sipping::before {
-  content:'♥';position:absolute;right:7%;top:29%;font-size:clamp(26px,3.1vw,45px);
-  color:#ff5c54; transform:rotate(15deg); text-shadow:16px 30px #fa7864;
+.glance+.glance {left:66.95%;top:36.55%;width:2.6%}
+.walker {
+  width:79%; aspect-ratio:1; left:9%; bottom:3.3%;
+  opacity:0; overflow:hidden; will-change:transform;
 }
-.sipping .movie-actor { filter:drop-shadow(0 5px 4px #6b311e33) }
+.book .walker .poses {width:400%;height:200%;max-width:none;will-change:transform}
+.step-shadow {
+  opacity:0; left:50%;bottom:3.5%;width:63%;height:5%;transform:translateX(-50%);
+  background:radial-gradient(ellipse,#752d13,transparent 70%);
+}
 .open-book:disabled::after {content:none}
 .open-book:disabled {cursor:wait; font-size:14px;color:#8f4936}
 .book-closed .scene[aria-disabled=true] {cursor:wait}
@@ -70,13 +78,6 @@ body:not(.book-closed) .scene[data-page="1"]>.scene-background {visibility:hidde
 .activity-tools {max-width:100%}
 .actor-target:focus-visible {opacity:1;outline:3px dashed #70361f}
 .actor-target:focus-visible>* {visibility:hidden}
-.scene.sipping .bedtime-set {object-fit:cover}
-.scene.sipping .movie-title {object-fit:fill}
-.scene.sipping .still-cover {
-  position:absolute;inset:0;z-index:8;pointer-events:none;
-  animation:begin-film 1.65s ease both;
-}
-@keyframes begin-film {0%,47% {opacity:1} 100% {opacity:0}}
 body.opening .binding {display:block;left:var(--seam);bottom:95px;animation:binding-fade 1.25s ease both}
 @keyframes binding-fade {to{opacity:0}}
 body:not(.book-closed) .scene.turning {margin:auto}
@@ -106,3 +107,38 @@ body:not(.book-closed) .activity-tools {padding-top:12px}
   .page-foot .turn {pointer-events:auto;background:#20162299}
   .page-foot .page-heading {display:none}
 }
+
+/* Keep camera motion inside the screen so the play controls never move. */
+.opening .book {
+  height:min(var(--screen-height),calc((100vw - 24px)*1.2));
+  overflow:hidden; border-radius:10px;
+}
+.opening .page-shell {
+  transform-origin:50% 49%;
+  animation:bedroom-shot 6.42s cubic-bezier(.38,0,.23,1) both;
+}
+@keyframes bedroom-shot {
+  0%,12% {transform:scale(1)}
+  39% {transform:scale(1.66)}
+  69% {transform:scale(1.53)}
+  100% {transform:scale(1)}
+}
+.opening .topbar {opacity:0;pointer-events:none}
+.topbar {transition:opacity .32s}
+.opening .cover-leaf {
+  position:absolute;inset:0;z-index:79;pointer-events:none;
+  transform-origin:left center;backface-visibility:hidden;
+  animation:open-cover 1s cubic-bezier(.45,0,.3,1) both;
+}
+@keyframes open-cover {
+  from {transform:perspective(1450px) rotateY(0)}
+  to {transform:perspective(1450px) rotateY(-95deg);filter:brightness(.76)}
+}
+@media(prefers-reduced-motion:reduce) {
+  .opening .page-shell,.opening::before {animation:none}
+}
+.book .cover-leaf {
+  width:min(100%,calc(var(--screen-height)*5/6));height:auto;
+  margin:0 auto; aspect-ratio:5/6;
+}
+.scene[data-page="1"] .movie-actor {filter:drop-shadow(1px 4px 3px #743b2633)}
