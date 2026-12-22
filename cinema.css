@@ -1,0 +1,108 @@
+.movie-actor {
+  position:absolute; inset:0; width:100%; height:100%;
+  z-index:3; pointer-events:none;
+}
+.play-piece .movie-actor { z-index:-1 }
+.actor-target:not(.held) { opacity:0 }
+.actor-target.held[data-piece=capy],.actor-target.held[data-piece=sleeping],.actor-target.held[data-piece=blanket] { opacity:0 }
+.scene.sipping {
+  background: radial-gradient(ellipse at 50% 92%,#ffdeb6,#ffac98 70%,#ff9c94);
+}
+.scene.sipping .movie-title {
+  clip-path:polygon(0 0,100% 0,100% 26%,82% 26%,81% 26%,65% 26%,63% 24.6%,54% 24.6%,50% 27%,0 27%);
+}
+.scene.sipping .bedtime-set {opacity:0}
+.sipping::before {
+  content:'♥';position:absolute;right:7%;top:29%;font-size:clamp(26px,3.1vw,45px);
+  color:#ff5c54; transform:rotate(15deg); text-shadow:16px 30px #fa7864;
+}
+.sipping .movie-actor { filter:drop-shadow(0 5px 4px #6b311e33) }
+.open-book:disabled::after {content:none}
+.open-book:disabled {cursor:wait; font-size:14px;color:#8f4936}
+.book-closed .scene[aria-disabled=true] {cursor:wait}
+body:not(.book-closed) {
+  background:radial-gradient(ellipse at 50% 42%,#443047,#201622 75%,#15101b);
+  color:#ffeddb;
+}
+body:not(.book-closed) .topbar {
+  background:#19131ee6; border-bottom-color:#ffffff1f; padding-block:6px;
+}
+body:not(.book-closed) .brand b {color:#edaf98}
+body:not(.book-closed) .tool,body:not(.book-closed) .activity-tool {color:#593e2d}
+body:not(.book-closed) main {max-width:none;padding:5px 12px 10px}
+body:not(.book-closed) .page-tabs {margin-bottom:4px}
+.page-tab {color:#f2cbbf}
+.page-tab:hover {background:#583a4a}
+.page-tab[aria-current=page] {color:#45241c;background:#ffc19d;box-shadow:0 2px #c77050}
+body:not(.book-closed) .book-frame {
+  --screen-height:clamp(330px,calc(100svh - 216px),970px);
+  width:min(100%,calc(var(--screen-height)*16/9));
+  background:none; border:none; box-shadow:none; padding:0;
+}
+body:not(.book-closed) :is(.binding,.bookmark) {display:none}
+body:not(.book-closed) .page-shell {
+  display:flex; flex-direction:column;align-items:center;
+  isolation:isolate;
+}
+body:not(.book-closed) .page-shell::before {
+  content:''; position:absolute;top:0;left:0;right:0;
+  height:min(var(--screen-height),calc((100vw - 24px)*1.2));
+  border-radius:10px;
+  background:linear-gradient(90deg,#130d1e85,transparent 43%,transparent 57%,#130d1e85),var(--scenery) center/cover;
+  filter:blur(16px) saturate(.76);clip-path:inset(0 round 10px);z-index:-1;
+}
+body:not(.book-closed) .page-shell::after {
+  content:''; position:absolute;top:0;left:0;right:0;
+  height:min(var(--screen-height),calc((100vw - 24px)*1.2));
+  border-radius:10px;box-shadow:0 0 0 4px #0d0b12,0 14px 26px #09081260;
+  pointer-events:none;z-index:-1;
+}
+body:not(.book-closed) .scene {
+  width:min(100%,calc(var(--screen-height)*5/6)); border-radius:0;
+}
+body:not(.book-closed) .scene::after {display:none}
+body:not(.book-closed) .page-shell:has(.scene[data-page="1"]:not(.turning))::before {
+  background:url("assets/play/bedroom-wide.png") center/auto 100% no-repeat;
+  filter:none;
+}
+body:not(.book-closed) .scene[data-page="1"] {background:transparent;box-shadow:none}
+body:not(.book-closed) .scene[data-page="1"]>.scene-background {visibility:hidden}
+.activity-tools {max-width:100%}
+.actor-target:focus-visible {opacity:1;outline:3px dashed #70361f}
+.actor-target:focus-visible>* {visibility:hidden}
+.scene.sipping .bedtime-set {object-fit:cover}
+.scene.sipping .movie-title {object-fit:fill}
+.scene.sipping .still-cover {
+  position:absolute;inset:0;z-index:8;pointer-events:none;
+  animation:begin-film 1.65s ease both;
+}
+@keyframes begin-film {0%,47% {opacity:1} 100% {opacity:0}}
+body.opening .binding {display:block;left:var(--seam);bottom:95px;animation:binding-fade 1.25s ease both}
+@keyframes binding-fade {to{opacity:0}}
+body:not(.book-closed) .scene.turning {margin:auto}
+body:not(.book-closed) .activity-tools {padding-top:12px}
+.page-foot {max-width:570px;margin:auto}
+.counter,.move-count,.winner {color:#ffc9a3}
+.turn:hover:not(:disabled){background:#744354}
+.opening .activity-tools,.opening .page-foot,.opening .page-tabs {opacity:0}
+.activity-tools,.page-foot,.page-tabs {transition:opacity .36s ease}
+@keyframes lights-down {from{opacity:1}to{opacity:0}}
+.opening::before {
+  content:'';position:fixed;inset:0;pointer-events:none;background:#ffefda;
+  animation:lights-down 1.8s ease both;
+}
+.opening .topbar {position:relative}
+@media(max-width:700px) {
+  body:not(.book-closed) .book-frame {--screen-height:clamp(270px,calc(100svh - 279px),790px)}
+  body:not(.book-closed) .scene {border-radius:8px}
+  body:not(.book-closed) .page-tabs {margin-bottom:8px}
+}
+@media(max-height:520px) and (orientation:landscape) {
+  body:not(.book-closed) .brand,body:not(.book-closed) .page-tabs {display:none}
+  body:not(.book-closed) .topbar {min-height:0;justify-content:center;padding:2px}
+  body:not(.book-closed) .topbar nav {margin:auto}
+  body:not(.book-closed) .book-frame {--screen-height:max(210px,calc(100svh - 105px))}
+  body:not(.book-closed) .page-foot {position:absolute;top:40%;width:100%;max-width:none;pointer-events:none}
+  .page-foot .turn {pointer-events:auto;background:#20162299}
+  .page-foot .page-heading {display:none}
+}

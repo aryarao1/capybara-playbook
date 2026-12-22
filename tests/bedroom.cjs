@@ -30,6 +30,7 @@ for(const [pointerType,width] of [['mouse',625],['touch',358]]){
  };
  const asleep=()=>{assert.equal(play.getState().bed.awake,false);assert.ok(piece('sleeping'));assert.ok(!piece('capy'));assert.equal(play.getState().bed.mask,true);assert.ok(!closet.children.some(e=>e.dataset.piece==='mask'));};
  asleep();tap('blanket');assert.equal(play.getState().bed.awake,true);
+ const onPillow=play.getState().bed.pos;tap('capy');assert.deepEqual(play.getState().bed.pos,onPillow);
  tap('mask');assert.ok(closet.children.some(e=>e.dataset.piece==='mask'));
  tap('blanket');asleep(); // tuck in while still on bed, with mask returned
  drag('sleeping',420,460);assert.equal(play.getState().bed.awake,true);

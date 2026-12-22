@@ -16,7 +16,7 @@
   function effect(stage,name,pos){const e=document.createElement('span');e.className='effect '+name;place(e,[pos[0]-100,pos[1]-100,200,200]);e.innerHTML=name==='splash'?'<i></i><i></i><i></i><i></i><i></i><i></i>':'♥';stage.append(e);setTimeout(()=>e.remove(),1100);}
   function artPiece(stage,key,label,pos,options={}) {
     const el=document.createElement(options.static?'div':'button');el.className='play-piece '+(options.className||'');el.dataset.piece=key;el.setAttribute('aria-label',label);if(!options.static)el.type='button';
-    el.innerHTML=key==='capy'?'<img src="assets/play/capy.png" alt="" draggable="false">':cut(key);place(el,pos);stage.append(el);
+    el.innerHTML=['capy','sleeping','companion'].includes(key)?'<img src="assets/play/fluffy.png" alt="" draggable="false">':cut(key);place(el,pos);stage.append(el);
     if(options.z)el.style.zIndex=options.z;
     if(!options.static)drag(el,stage,pos,options);
     return el;
@@ -40,7 +40,7 @@
     const home=[...defaults.bed.pos],folded=[205,873,740,205];
     const onBed=p=>inside(center(p),[285,405,560,620]);
     function sleep(){
-      // The original sleeping artwork wears the mask: return the same mask from its hook.
+      // Tucking in returns the same mask from its hook.
       b.awake=false;b.mask=true;b.pos=[...home];b.blanket=null;
       rerender(1);rerender(2);say('Capybara is tucked in and sleeping');
     }
@@ -50,16 +50,16 @@
       rerender(1);say('Capybara wakes up');
     }
     if(!b.awake){
-      artPiece(stage,'sleeping','Sleeping capybara',A.sleeping.box,{z:3,tap:()=>wake(),drop:p=>{
+      const sleeper=artPiece(stage,'sleeping','Sleeping capybara',home,{z:3,drop:p=>{
         if(onBed(p))sleep();
         else wake([clamp(p[0]+p[2]/2-home[2]/2,0,W-home[2]),clamp(p[1],0,H-home[3]),home[2],home[3]]);
       }});
+      decorate(sleeper,'mask',[14,22,73,18]);
     }else{
-      const capy=artPiece(stage,'capy','Capybara out of bed',b.pos,{z:4,drop:p=>{
+      artPiece(stage,'capy',onBed(b.pos)?'Capybara lying on pillow':'Capybara out of bed',b.pos,{z:4,drop:p=>{
         if(onBed(p))sleep();else{b.pos=p;rerender(1);}return b.pos;
-      },tap:()=>{if(onBed(b.pos)){b.pos=[815,858,310,410];rerender(1);say('Capybara is out of bed');}else sleep();}});
-      capy.classList.add('awake');
-      if(b.mask){const p=b.pos;const maskPos=[p[0]+p[2]*.14,p[1]+p[3]*.277,p[2]*.73,p[3]*.18];artPiece(stage,'mask','Put sleeping mask on closet hook',maskPos,{z:9,tap:removeMask,drop:()=>{removeMask();return maskPos;}});}
+      }});
+      if(b.mask){const p=b.pos;const maskPos=[p[0]+p[2]*.14,p[1]+p[3]*.22,p[2]*.73,p[3]*.18];artPiece(stage,'mask','Put sleeping mask on closet hook',maskPos,{z:9,tap:removeMask,drop:()=>{removeMask();return maskPos;}});}
     }
     function removeMask(){b.mask=false;rerender(1);rerender(2);say('Sleeping mask is on the closet hook');}
     const blanket=b.blanket||(b.awake?folded:A.blanket.box);
@@ -160,12 +160,29 @@
     turn.textContent=finished?`🏆 ${names[b.winner]} wins!`:`${b.active===0?'🗑️':'🏖️'} ${names[b.active]}'s turn`;tools.append(turn);
     const count=document.createElement('output');count.className='move-count';count.setAttribute('aria-label','Spaces remaining');count.textContent=b.remaining?`${b.remaining} ${b.remaining===1?'step':'steps'}`:'';tools.append(count);
   }
-  function render(stage,tools,index){stage.replaceChildren();tools.replaceChildren();stage.dataset.page=index;stage.classList.toggle('is-activity',index>0&&index<9);mounted.set(index,{stage,tools});
+  function render(stage,tools,index){
+    window.CapyCinema?.stop();
+    stage.replaceChildren();tools.replaceChildren();stage.dataset.page=index;stage.classList.toggle('is-activity',index>0&&index<9);mounted.set(index,{stage,tools});
     const fns={1:bedroom,2:closet,3:lake,4:coloring,5:salon,6:board,7:dressup,8:dressup};
     if(fns[index]){fns[index](stage,tools,index);const replay=index===6&&state.board.winner!==null;const put=button(tools,replay?'↶ Play again':'↶ Put back',()=>reset(index),'reset-page');put.setAttribute('aria-label',replay?'Play again':`Put back ${window.BOOK_PAGES[index].title}`);}else {
       const page = window.BOOK_PAGES[index];
       base(stage, `${page.src}?v=${page.sha256.slice(0,12)}`);
     }
+    if(index===1)window.CapyCinema?.bedroom(stage,false);
+    if([2,3,7].includes(index))window.CapyCinema?.movable(stage);
   }
-  window.CapyPlay={mount:render,unmount(){mounted.clear();S.stop();},getState:()=>structuredClone(state)};
+  function opening(stage,done) {
+    // Keep the saved room intact if the opening is interrupted.
+    const savedBed=state.bed;
+    state.bed=structuredClone(defaults.bed);
+    rerender(1);
+    state.bed=savedBed;
+    window.CapyCinema.bedroom(stage,true,()=>{
+      if(mounted.get(1)?.stage!==stage)return;
+      // Continue the performance on the pillow even on repeat visits.
+      state.bed={...defaults.bed,awake:true,pos:[...defaults.bed.pos],blanket:[205,873,740,205]};
+      save();rerender(1);done();
+    });
+  }
+  window.CapyPlay={opening,mount:render,unmount(){window.CapyCinema?.stop();mounted.clear();S.stop();},getState:()=>structuredClone(state)};
 })();

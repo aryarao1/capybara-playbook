@@ -14,7 +14,39 @@
   const shortNames = ['', 'Bedroom', 'Closet', 'Lake', 'Coloring', 'Salon', 'Game board', 'Toca', 'Gacha'];
   const back = pages.length - 1;
   const pageName = i => shortNames[i] || pages[i].title;
-  let current = -1, animation;
+  let current = -1, animation, locked = false, firstPage = parsePage() || 1;
+  const cinema = window.CapyCinema;
+  const frame = book.closest('.book-frame');
+  function lock(value) {
+    locked = value;
+    byId('browse').disabled = value;
+    tabs.inert = book.parentNode.querySelector('.page-foot').inert = value;
+  }
+  function reveal(stage, originalRect) {
+    lock(true);
+    stage.parentNode.inert = true;
+    document.body.classList.add('opening');
+    if (!reducedMotion.matches && frame.animate) {
+      const dest = stage.getBoundingClientRect();
+      const width = frame.clientWidth;
+      const size = Math.min(1,originalRect.height/dest.height);
+      const startInset = Math.max(0,(width - originalRect.width/size)/2);
+      frame.style.setProperty('--seam', startInset+'px');
+      const dx = originalRect.left + originalRect.width/2 - dest.left - dest.width/2;
+      const dy = originalRect.top + originalRect.height/2 - dest.top - dest.height/2;
+      frame.style.transformOrigin = 'center '+dest.height/2+'px';
+      animation = frame.animate([
+        {transform:`translate(${dx}px,${dy}px) rotate(-3deg) scale(${size})`,clipPath:`inset(0 ${startInset}px round 16px)`},
+        {transform:'translate(0,0) rotate(0deg)',clipPath:'inset(0 0% round 9px)'}
+      ],{duration:2280,easing:'cubic-bezier(.4,0,.2,1)'});
+    }
+    window.CapyPlay.opening(stage,()=>{
+      stage.parentNode.inert=false;
+      document.body.classList.remove('opening');
+      lock(false);
+      byId('announcement').textContent='Ready to play. Drag the capybara or move the blanket.';
+    });
+  }
 
   function turnPage(outgoing, incoming, forward) {
     // Keep the old page and its drawing intact until the new sheet is visible.
@@ -74,7 +106,11 @@
   });
 
   function bindCover(stage, toolbar, front) {
-    const open = () => go(front ? 1 : back - 1);
+    const open = () => {
+      if (locked) return;
+      go(front ? firstPage : back - 1);
+      firstPage = 1;
+    };
     stage.setAttribute('role', 'button');
     stage.setAttribute('aria-label', front ? 'Open Capybara book' : 'Open book from back cover');
     stage.tabIndex = 0;
@@ -91,10 +127,25 @@
     button.setAttribute('aria-label', button.textContent);
     button.addEventListener('click', open);
     toolbar.append(button);
+    if (front && cinema) {
+      lock(true);
+      button.disabled=true;
+      button.textContent='Sipping boba…';
+      button.setAttribute('aria-label',button.textContent);
+      stage.setAttribute('aria-disabled','true');
+      cinema.replay();
+      cinema.cover(stage,button,()=>lock(false));
+    }
   }
 
   function show(index) {
-    if (index === current) return;
+    if (index === current || (locked && index!==0)) return;
+    const starting = current === 0 && index === 1 && cinema;
+    const originalRect = starting && book.querySelector('.scene').getBoundingClientRect();
+    if (current===1) {
+      document.body.classList.remove('opening');
+      lock(false);
+    }
     const forward = index > current;
     const outgoing = book.querySelector('.scene:not(.turning)');
     current = index;
@@ -128,12 +179,15 @@
       if (Number(button.dataset.page) === index) button.setAttribute('aria-current', 'page');
       else button.removeAttribute('aria-current');
     }
-    if (outgoing && !reducedMotion.matches && stage.animate) {
+    frame.style.setProperty('--scenery', `url("${stage.querySelector('.scene-background').src}")`);
+    if (starting) reveal(stage,originalRect);
+    else if (!cover && outgoing && !outgoing.classList.contains('sipping') && !reducedMotion.matches && stage.animate) {
       turnPage(outgoing, stage, forward);
     }
   }
 
   function go(index) {
+    if(locked && index!==0)return;
     const n = Math.max(0, Math.min(back, index));
     history.replaceState(null, '', `#page=${n + 1}`);
     show(n);
@@ -150,7 +204,10 @@
     if (event.clientX < r.left || event.clientX > r.right ||
         event.clientY < r.top || event.clientY > r.bottom) picker.close();
   });
-  window.addEventListener('hashchange', () => show(parsePage()));
+  window.addEventListener('hashchange', () => {
+    if(locked && parsePage()!==0)history.replaceState(null,'','#page='+(current+1));
+    else show(parsePage());
+  });
   document.addEventListener('keydown', event => {
     if (picker.open || event.altKey || event.ctrlKey || event.metaKey ||
         event.target.closest('input,textarea,select,.play-piece,canvas')) return;
@@ -170,5 +227,7 @@
     soundLabel();
   });
   soundLabel();
-  show(parsePage());
+  // Honor a direct page link when the viewer opens the book after the film.
+  if (cinema) go(0);
+  else show(parsePage());
 })();
