@@ -22,7 +22,7 @@
     byId('browse').disabled = value;
     tabs.inert = book.parentNode.querySelector('.page-foot').inert = value;
   }
-  function reveal(stage, originalRect) {
+  function reveal(stage, originalRect, cover) {
     lock(true);
     stage.parentNode.inert = true;
     document.body.classList.add('opening');
@@ -40,15 +40,14 @@
         {transform:'translate(0,0) rotate(0deg)',clipPath:'inset(0 0% round 9px)'}
       ],{duration:2280,easing:'cubic-bezier(.4,0,.2,1)'});
     }
-    const leaf = new Image();
-    if (!reducedMotion.matches) {
+    // Turn the actual backdrop left after the walk, without reloading the portrait.
+    const leaf = cover.querySelector('.pink-set');
+    if (!reducedMotion.matches && leaf?.naturalWidth) {
       leaf.className = 'cover-leaf';
-      leaf.src = pages[0].src + '?v=' + pages[0].sha256.slice(0,12);
-      leaf.alt = '';
       stage.parentNode.append(leaf);
     }
     window.CapyPlay.opening(stage,()=>{
-      leaf.remove();
+      leaf?.remove();
       stage.parentNode.inert=false;
       document.body.classList.remove('opening');
       lock(false);
@@ -187,7 +186,7 @@
       else button.removeAttribute('aria-current');
     }
     frame.style.setProperty('--scenery', `url("${stage.querySelector('.scene-background').src}")`);
-    if (starting) reveal(stage,originalRect);
+    if (starting) reveal(stage,originalRect,outgoing);
     else if (!cover && outgoing && outgoing.dataset.page!=='0' && !reducedMotion.matches && stage.animate) {
       turnPage(outgoing, stage, forward);
     }

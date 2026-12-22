@@ -227,19 +227,13 @@
         button.setAttribute('aria-label',text);
       }
     };
-    const finish=()=>{
+    const finish=(walkedOff)=>{
       label('Open my book');
       button.disabled=false;
       stage.removeAttribute('aria-disabled');
       walker.remove();
       shadow.remove();
-      if(actor.style.opacity==='0'){
-        // After the actor has left the set, dissolve back to the printed cover.
-        actor.replaceChildren(original);
-        actor.style.transform='none';
-        actor.style.transition='opacity .62s ease';
-        actor.style.opacity='1';
-      }
+      if(walkedOff)actor.remove();
       unlock();
     };
     // One cycle has two weight transfers. Use the contact and passing poses
@@ -290,7 +284,7 @@
             walk(Math.max(0,t-7.15));
           }
         }
-        if(t>=(moving?8.84:7.1))finish();
+        if(t>=(moving?8.84:7.1))finish(moving);
         else id=requestAnimationFrame(tick);
       }
       id=requestAnimationFrame(tick);
