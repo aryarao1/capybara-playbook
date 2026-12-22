@@ -6,7 +6,7 @@ from reportlab.lib.utils import ImageReader
 ROOT=Path(__file__).resolve().parents[1]
 SOURCE=Path(os.environ['CAPYBARA_SOURCE']) if 'CAPYBARA_SOURCE' in os.environ else None
 SELECTIONS=[
-('Front cover','5198c57e-2d5f-4d63-92f3-dab0ba4609de'),
+('Front cover','e2dc756a-e8cc-40f6-8e61-0ec6216bbd03'),
 ('Bedroom','21bea776-8542-438f-aaab-2e372621bd56'),
 ('Closet & tea','d86a5c7b-a769-4131-8998-7ec27d35f315'),
 ('Lake','073b25d1-ae56-4a66-9031-ea9f404101d1'),

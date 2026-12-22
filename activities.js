@@ -162,7 +162,10 @@
   }
   function render(stage,tools,index){stage.replaceChildren();tools.replaceChildren();stage.dataset.page=index;stage.classList.toggle('is-activity',index>0&&index<9);mounted.set(index,{stage,tools});
     const fns={1:bedroom,2:closet,3:lake,4:coloring,5:salon,6:board,7:dressup,8:dressup};
-    if(fns[index]){fns[index](stage,tools,index);const replay=index===6&&state.board.winner!==null;const put=button(tools,replay?'↶ Play again':'↶ Put back',()=>reset(index),'reset-page');put.setAttribute('aria-label',replay?'Play again':`Put back ${window.BOOK_PAGES[index].title}`);}else base(stage,window.BOOK_PAGES[index].src);
+    if(fns[index]){fns[index](stage,tools,index);const replay=index===6&&state.board.winner!==null;const put=button(tools,replay?'↶ Play again':'↶ Put back',()=>reset(index),'reset-page');put.setAttribute('aria-label',replay?'Play again':`Put back ${window.BOOK_PAGES[index].title}`);}else {
+      const page = window.BOOK_PAGES[index];
+      base(stage, `${page.src}?v=${page.sha256.slice(0,12)}`);
+    }
   }
   window.CapyPlay={mount:render,unmount(){mounted.clear();S.stop();},getState:()=>structuredClone(state)};
 })();

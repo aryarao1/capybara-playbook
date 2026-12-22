@@ -9,11 +9,11 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='52' font-size='52'%3E🍊%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="styles.css?v=play1">
   <link rel="stylesheet" href="play.css?v=race2">
-  <script defer src="pages.js?v=2"></script>
+  <script defer src="pages.js?v=boba1"></script>
   <script defer src="game-rules.js?v=race2"></script>
   <script defer src="sounds.js?v=play1"></script>
   <script defer src="pieces.js?v=play1"></script>
-  <script defer src="activities.js?v=race2"></script>
+  <script defer src="activities.js?v=boba1"></script>
   <link rel="stylesheet" href="book-format.css?v=cloth2">
   <script defer src="book.js?v=cloth2"></script>
 </head>
@@ -24,7 +24,7 @@
       <button class="tool sound-toggle" id="sound" aria-pressed="false">🔇 Sound off</button>
       <button class="tool" id="close-book" hidden>Close book</button>
       <button class="tool" id="browse" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Pages</span></button>
-      <a class="tool download" href="output/pdf/capybara-playbook.pdf?v=2" download="Capybara Playbook.pdf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg><span>Print PDF</span></a>
+      <a class="tool download" href="output/pdf/capybara-playbook.pdf?v=boba1" download="Capybara Playbook.pdf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg><span>Print PDF</span></a>
     </nav>
   </header>
   <main>
@@ -34,7 +34,7 @@
         <div class="binding" aria-hidden="true"></div>
         <span class="bookmark" aria-hidden="true">♥</span>
         <div class="book" id="book" aria-label="Book pages">
-          <img id="page-image" src="assets/page-00.png" alt="Front cover" width="1145" height="1374" draggable="false" fetchpriority="high">
+          <img id="page-image" src="assets/page-00.png?v=a890cde570a9" alt="Capybara Playbook, a fluffy capybara sipping boba through a pink striped straw" width="1145" height="1374" draggable="false" fetchpriority="high">
         </div>
         <div class="page-foot">
           <button class="turn previous" id="previous" aria-label="Previous page" title="Previous page">‹</button>
@@ -49,6 +49,6 @@
     <div class="picker-header"><h1 id="picker-title">Choose a page</h1><button class="close tool" id="close-picker" aria-label="Close pages">✕</button></div>
     <div class="page-grid" id="page-grid"></div>
   </dialog>
-  <noscript><p class="noscript">Open the <a href="output/pdf/capybara-playbook.pdf?v=2">complete illustrated book (PDF)</a>.</p></noscript>
+  <noscript><p class="noscript">Open the <a href="output/pdf/capybara-playbook.pdf?v=boba1">complete illustrated book (PDF)</a>.</p></noscript>
 </body>
 </html>
