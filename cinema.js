@@ -244,13 +244,15 @@
     };
     // One cycle has two weight transfers. Use the contact and passing poses
     // to time the horizontal advance, with a small rise on each push-off.
-    const stride=[0,.104,.221,.369,.5,.62,.744,.88,1];
+    // Horizontal travel in the 443px pose cells, measured from the toe of
+    // the weight-bearing paw. The leading foot changes at poses 0 and 4.
+    const stride=[0,48,91,126,200,263,316,355,400];
     function walk(seconds){
-      const phase=seconds*1.27;
+      const phase=seconds*1.16;
       const frame=phase*8, i=Math.floor(frame)%8, sub=frame%1;
-      const distance=Math.floor(phase)+mix(stride[i],stride[i+1],sub);
-      const x=-8+distance*80;
-      const rise=.46*(1-Math.cos(4*Math.PI*phase))/2;
+      const distance=Math.floor(phase)*400+mix(stride[i],stride[i+1],sub);
+      const x=-9+distance/443*100;
+      const rise=.32*(1-Math.cos(4*Math.PI*phase))/2;
       walker.style.transform='translate3d('+x+'%,'+(-rise)+'%,0)';
       steps.style.transform='translate3d('+(-25*(i%4))+'%,'+(i<4?0:-50)+'%,0)';
       shadow.style.transform='translate3d('+(-50+x*.79/.63)+'%,0,0)';
@@ -355,18 +357,19 @@
       const s=i?1:-1;
       const local=t-.18*i;
       const reach=beat(local,1.79,2.51,3.24,3.84);
+      const tucked=1-ease((local-2.93)/.65);
       const press=beat(local,2.97,3.57,3.71,4.28);
       const extend=beat(local,3.24,3.94,4.12,4.78);
       const knee=beat(local,1.16+i*.51,1.7+i*.51,2+i*.51,2.65+i*.51);
       const yawn=beat(local,4,4.94,5.2,6.24);
       const a=arms[i];
-      a.position.set(s*(.80+.09*reach),-.21+.12*reach+.19*yawn,.37+.30*reach);
-      a.rotation.set(-.38-1.22*reach+.52*press,0,s*(.54+.48*reach+1.68*yawn-.35*press));
+      a.position.set(s*(.80+.09*reach),-.21+.12*tucked+.19*yawn,.37+.30*tucked);
+      a.rotation.set(-.38-1.22*tucked+.52*press,0,s*(.54+.48*tucked+1.68*yawn-.35*press));
       a.scale.y=1+.17*yawn+.15*press;
       const hip=legs[i];
       // Until the fold clears the knees, the far side of the fabric
       // occludes the hind paws even when a knee is raised.
-      hip.visible=feet[i].visible=fold(.23*s,push)>.47;
+      hip.visible=feet[i].visible=fold(.23*s,push)>.25;
       hip.rotation.z=s*(.19+.21*knee-.13*extend+.09*stretch);
       hip.rotation.x=-.32-.57*knee+.19*extend;
       hip.scale.y=.83+.17*push+.18*extend+.07*stretch;
